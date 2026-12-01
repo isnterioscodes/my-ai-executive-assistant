@@ -91,3 +91,17 @@ The Settings screen includes a **Send demo email** button. Enter a recipient ema
 The button calls `POST /api/email/demo` and sends a fixed sample executive briefing immediately to the saved reminder email address. D1 must be configured and the address must be saved first. The Resend secrets are also required. The daily scheduled summary continues to use the saved D1 notification preferences.
 
 The demonstration presenter identity is Sanath Kulathilaka. WhatsApp notifications remain disabled.
+
+
+## Prototype email troubleshooting (demo button)
+
+The Settings page stores the recipient address in this browser immediately. Pressing **Send demo email** submits the entered address directly to the Worker; pressing **Save preferences** first is no longer required. If D1 is connected, the Worker also persists the recipient there.
+
+For actual email delivery, configure these Worker secrets in Cloudflare → Workers & Pages → your Worker → Settings → Variables and Secrets:
+
+- `RESEND_API_KEY`: a Resend API key with permission to send emails. Add it as a secret, not as a plain-text variable.
+- `REMINDER_FROM_EMAIL`: a sender address on a domain verified in Resend, for example `Executive Assistant <assistant@your-verified-domain.com>`.
+
+A successful button response means Resend accepted the message and returned a message ID. It does not guarantee inbox placement. Check Resend email logs and the recipient's spam folder if the message is not visible. The Worker now returns the specific Resend rejection reason to the Settings screen.
+
+If the recipient address is only stored in browser storage, it is available on that same browser/device. Connect and initialize Cloudflare D1 to persist it across devices and enable scheduled daily summaries.
